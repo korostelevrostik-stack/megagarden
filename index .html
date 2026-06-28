@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>🌱 MegaGarden</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: #1e3c1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 12px;
+        }
+
+        .game {
+            background: #3d7a33;
+            padding: 24px 20px 30px;
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 12px 0 #1f4a1a, 0 8px 20px rgba(0, 0, 0, 0.5);
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            color: #f5e6b0;
+            font-weight: bold;
+            font-size: 18px;
+            background: #2b5e24;
+            padding: 10px 16px;
+            border-radius: 40px;
+            margin-bottom: 18px;
+            box-shadow: inset 0 -3px 0 #1a3f14;
+        }
+
+        .garden {
+            background: #5d8c4a;
+            padding: 40px 20px;
+            border-radius: 80px 80px 40px 40px;
+            box-shadow: inset 0 -8px 0 #3f6b30, 0 4px 12px rgba(0,0,0,0.3);
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            transition: 0.3s;
+            border: 3px dashed #7cb45a;
+        }
+
+        .plant-emoji {
+            font-size: 80px;
+            line-height: 1;
+            filter: drop-shadow(0 6px 4px rgba(0,0,0,0.2));
+            margin-bottom: 6px;
+        }
+
+        .progress-wrap {
+            width: 100%;
+            max-width: 260px;
+            background: #2d4f24;
+            border-radius: 40px;
+            height: 18px;
+            overflow: hidden;
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.4);
+            margin-top: 6px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #b3d93a, #f5e63a);
+            border-radius: 40px;
+            transition: width 0.2s ease;
+            box-shadow: 0 0 12px #d4f04a;
+        }
+
+        .plant-name {
+            font-weight: bold;
+            color: #fef7d5;
+            text-shadow: 0 2px 0 #1f3d18;
+            font-size: 18px;
+            margin-top: 4px;
+        }
+
+        .empty-garden {
+            color: #cfe8b8;
+            font-size: 20px;
+            opacity: 0.7;
+            text-shadow: 0 2px 0 #1f3d18;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .btn {
+            background: #f5e6b0;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 18px;
+            color: #1f3d18;
+            box-shadow: 0 6px 0 #b3975e, 0 3px 10px rgba(0,0,0,0.2);
+            transition: 0.07s linear;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1 0 auto;
+            justify-content: center;
+            min-width: 90px;
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #b3975e;
+        }
+
+        .btn-green {
+            background: #7dbd5a;
+            color: #132f0e;
+            box-shadow: 0 6px 0 #4b8237;
+        }
+
+        .btn-blue {
+            background: #6bb3e0;
+            color: #0f2b3a;
+            box-shadow: 0 6px 0 #3d7b9e;
+        }
+
+        .btn-gold {
+            background: #f7cf6b;
+            color: #3d2e0e;
+            box-shadow: 0 6px 0 #b8942e;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #7a6a4a;
+            pointer-events: none;
+        }
+
+        /* магазин + меню семян (модалки) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: #3f7a35;
+            padding: 28px 20px 30px;
+            border-radius: 48px;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 16px 0 #1f4a1a, 0 10px 30px black;
+            color: #fef7d5;
+            text-align: center;
+        }
+
+        .modal h2 {
+            font-size: 26px;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 0 #1a3a14;
+        }
+
+        .modal-item {
+            background: #2b5e24;
+            padding: 12px 10px;
+            border-radius: 60px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 17px;
+            border: 2px solid #5c9c46;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .modal-item button {
+            background: #f5e6b0;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 0 #b3975e;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+
+        .modal-item button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #b3975e;
+        }
+
+        .modal-close {
+            background: #d94f4f;
+            color: white;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 20px;
+            margin-top: 16px;
+            box-shadow: 0 6px 0 #7a2e2e;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+
+        .modal-close:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #7a2e2e;
+        }
+
+        .seed-option {
+            background: #2b5e24;
+            padding: 8px 12px;
+            border-radius: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 6px 0;
+            font-weight: bold;
+            font-size: 16px;
+            border: 2px solid #5c9c46;
+        }
+
+        .seed-option button {
+            background: #7dbd5a;
+            border: none;
+            padding: 4px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 0 #4b8237;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+
+        .seed-option button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #4b8237;
+        }
+
+        .small-text {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        /* индикатор сохранения */
+        .save-indicator {
+            color: #a8d68a;
+            font-size: 12px;
+            margin-top: 10px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game">
+    <!-- Шапка -->
+    <div class="header">
+        <span>🪙 <span id="money">50</span></span>
+        <span>🌞 <span id="day">1</span></span>
+    </div>
+
+    <!-- Грядка -->
+    <div class="garden" id="garden">
+        <div id="plantDisplay">
+            <div class="empty-garden">🌿</div>
+            <div class="plant-name">Нет растения</div>
+        </div>
+        <div class="progress-wrap">
+            <div class="progress-bar" id="progressBar" style="width:0%"></div>
+        </div>
+        <div style="margin-top:4px; color:#e5f7d5; font-weight:bold; font-size:14px;" id="progressText">0%</div>
+    </div>
+
+    <!-- Кнопки -->
+    <div class="controls">
+        <button class="btn btn-green" id="plantBtn">🌱 Посадить</button>
+        <button class="btn btn-blue" id="waterBtn">💧 Полить</button>
+        <button class="btn btn-gold" id="shopBtn">🏪 Магазин</button>
+    </div>
+    <div style="margin-top:8px;">
+        <button class="btn" id="harvestBtn" style="background:#d4b87a; box-shadow:0 6px 0 #a0844e;">💰 Собрать</button>
+    </div>
+    <div style="margin-top:8px;">
+        <button class="btn" id="dayBtn" style="background:#c7b57a; box-shadow:0 6px 0 #8f7d4a;">🌅 Скинуть день</button>
+    </div>
+    <div class="save-indicator" id="saveIndicator">💾 Автосохранение...</div>
+</div>
+
+<!-- Модалка: Магазин -->
+<div class="modal-overlay" id="shopModal">
+    <div class="modal">
+        <h2>🏪 Магазин</h2>
+        <div id="shopItems"></div>
+        <button class="modal-close" id="closeShop">Закрыть</button>
+    </div>
+</div>
+
+<!-- Модалка: Меню посадки (выбор семян) -->
+<div class="modal-overlay" id="plantModal">
+    <div class="modal">
+        <h2>🌱 Выбери семена</h2>
+        <div id="seedList"></div>
+        <button class="modal-close" id="closePlant">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    // ========== ИГРОВОЙ ДВИЖОК ==========
+
+    // Доступные виды растений
+    const PLANT_TYPES = {
+        tomato: { id: 'tomato', name: 'Помидор', emoji: '🍅', basePrice: 20, sellPrice: 40, maxGrowth: 100, growthRate: 5 },
+        carrot: { id: 'carrot', name: 'Морковь', emoji: '🥕', basePrice: 15, sellPrice: 30, maxGrowth: 100, growthRate: 5 },
+        sunflower: { id: 'sunflower', name: 'Подсолнух', emoji: '🌻', basePrice: 30, sellPrice: 65, maxGrowth: 100, growthRate: 5 },
+    };
+
+    // Состояние игрока (по умолчанию)
+    const defaultState = {
+        money: 50,
+        day: 1,
+        inventory: { tomato: 2, carrot: 1 },
+        currentPlant: null,
+    };
+
+    // Загружаем сохранение или создаём новое
+    function loadState() {
+        const saved = localStorage.getItem('megaGardenSave');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                // проверяем, что все поля есть
+                return {
+                    money: parsed.money ?? defaultState.money,
+                    day: parsed.day ?? defaultState.day,
+                    inventory: parsed.inventory ?? defaultState.inventory,
+                    currentPlant: parsed.currentPlant ?? null,
+                };
+            } catch (e) {
+                console.warn('Ошибка загрузки сохранения, создаём новое');
+                return { ...defaultState };
+            }
+        }
+        return { ...defaultState };
+    }
+
+    let state = loadState();
+
+    // DOM-элементы
+    const $ = id => document.getElementById(id);
+    const moneyEl = $('money');
+    const dayEl = $('day');
+    const progressBar = $('progressBar');
+    const progressText = $('progressText');
+    const plantDisplay = $('plantDisplay');
+    const garden = $('garden');
+    const saveIndicator = $('saveIndicator');
+
+    // Кнопки
+    const plantBtn = $('plantBtn');
+    const waterBtn = $('waterBtn');
+    const shopBtn = $('shopBtn');
+    const harvestBtn = $('harvestBtn');
+    const dayBtn = $('dayBtn');
+
+    // Модалки
+    const shopModal = $('shopModal');
+    const plantModal = $('plantModal');
+    const shopItems = $('shopItems');
+    const seedList = $('seedList');
+
+    // ===== СОХРАНЕНИЕ =====
+
+    function saveGame() {
+        const saveData = {
+            money: state.money,
+            day: state.day,
+            inventory: state.inventory,
+            currentPlant: state.currentPlant,
+        };
+        localStorage.setItem('megaGardenSave', JSON.stringify(saveData));
+        saveIndicator.textContent = '💾 Сохранено!';
+        setTimeout(() => {
+            saveIndicator.textContent = '💾 Автосохранение...';
+        }, 1500);
+    }
+
+    // Автосохранение каждую секунду
+    setInterval(saveGame, 1000);
+
+    // Сохраняем при закрытии/перезагрузке страницы
+    window.addEventListener('beforeunload', saveGame);
+
+    // ===== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ =====
+
+    function updateUI() {
+        moneyEl.textContent = state.money;
+        dayEl.textContent = state.day;
+        if (state.currentPlant) {
+            const p = state.currentPlant;
+            const percent = Math.min(100, (p.growth / p.maxGrowth) * 100);
+            progressBar.style.width = percent + '%';
+            progressText.textContent = Math.floor(percent) + '%';
+            plantDisplay.innerHTML = `
+                <div class="plant-emoji">${p.emoji}</div>
+                <div class="plant-name">${p.name} (${Math.floor(percent)}%)</div>
+            `;
+        } else {
+            progressBar.style.width = '0%';
+            progressText.textContent = '0%';
+            plantDisplay.innerHTML = `
+                <div class="empty-garden">🌿</div>
+                <div class="plant-name">Нет растения</div>
+            `;
+        }
+        // Кнопки
+        const hasPlant = !!state.currentPlant;
+        waterBtn.disabled = !hasPlant || state.currentPlant.growth >= state.currentPlant.maxGrowth;
+        harvestBtn.disabled = !hasPlant || state.currentPlant.growth < state.currentPlant.maxGrowth;
+        const totalSeeds = Object.values(state.inventory).reduce((a,b) => a+b, 0);
+        plantBtn.disabled = hasPlant || totalSeeds === 0;
+    }
+
+    function addMoney(amount) {
+        state.money += amount;
+        updateUI();
+    }
+
+    function nextDay() {
+        state.day += 1;
+        if (state.currentPlant) {
+            const p = state.currentPlant;
+            p.growth = Math.min(p.maxGrowth, p.growth + p.growthRate);
+            updateUI();
+        }
+    }
+
+    // ===== МАГАЗИН =====
+
+    function renderShop() {
+        shopItems.innerHTML = '';
+        for (const key in PLANT_TYPES) {
+            const plant = PLANT_TYPES[key];
+            const div = document.createElement('div');
+            div.className = 'modal-item';
+            div.innerHTML = `
+                <span>${plant.emoji} ${plant.name} — ${plant.basePrice}🪙</span>
+                <button data-id="${plant.id}">Купить</button>
+            `;
+            shopItems.appendChild(div);
+        }
+        shopItems.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.dataset.id;
+                const plant = PLANT_TYPES[id];
+                if (state.money >= plant.basePrice) {
+                    state.money -= plant.basePrice;
+                    state.inventory[id] = (state.inventory[id] || 0) + 1;
+                    updateUI();
+                    renderShop();
+                } else {
+                    alert('Не хватает монет!');
+                }
+            });
+        });
+    }
+
+    // ===== МЕНЮ ПОСАДКИ =====
+
+    function renderSeedMenu() {
+        seedList.innerHTML = '';
+        let hasSeeds = false;
+        for (const id in state.inventory) {
+            if (state.inventory[id] > 0) {
+                hasSeeds = true;
+                const plant = PLANT_TYPES[id];
+                const div = document.createElement('div');
+                div.className = 'seed-option';
+                div.innerHTML = `
+                    <span>${plant.emoji} ${plant.name} (${state.inventory[id]} шт.)</span>
+                    <button data-id="${id}">Посадить</button>
+                `;
+                seedList.appendChild(div);
+            }
+        }
+        if (!hasSeeds) {
+            seedList.innerHTML = '<p style="opacity:0.7;">Нет семян. Купи в магазине!</p>';
+        }
+        seedList.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.dataset.id;
+                plantSeed(id);
+            });
+        });
+    }
+
+    function plantSeed(id) {
+        if (state.currentPlant) {
+            alert('Сначала собери урожай!');
+            return;
+        }
+        if (!state.inventory[id] || state.inventory[id] <= 0) {
+            alert('Нет таких семян!');
+            return;
+        }
+        const plant = PLANT_TYPES[id];
+        state.inventory[id] -= 1;
+        state.currentPlant = {
+            id: plant.id,
+            name: plant.name,
+            emoji: plant.emoji,
+            growth: 0,
+            maxGrowth: plant.maxGrowth,
+            sellPrice: plant.sellPrice,
+            growthRate: plant.growthRate,
+        };
+        plantModal.classList.remove('open');
+        updateUI();
+    }
+
+    // ===== ПОЛИВ =====
+
+    function waterPlant() {
+        if (!state.currentPlant) return;
+        const p = state.currentPlant;
+        if (p.growth >= p.maxGrowth) {
+            alert('Растение уже выросло! Собирай.');
+            return;
+        }
+        const boost = p.growthRate * 1.5;
+        p.growth = Math.min(p.maxGrowth, p.growth + boost);
+        updateUI();
+    }
+
+    // ===== СБОР УРОЖАЯ =====
+
+    function harvestPlant() {
+        if (!state.currentPlant) return;
+        const p = state.currentPlant;
+        if (p.growth < p.maxGrowth) {
+            alert('Растение ещё не выросло!');
+            return;
+        }
+        addMoney(p.sellPrice);
+        state.currentPlant = null;
+        updateUI();
+    }
+
+    // ===== ОБРАБОТЧИКИ =====
+
+    plantBtn.addEventListener('click', () => {
+        renderSeedMenu();
+        plantModal.classList.add('open');
+    });
+
+    waterBtn.addEventListener('click', waterPlant);
+
+    shopBtn.addEventListener('click', () => {
+        renderShop();
+        shopModal.classList.add('open');
+    });
+
+    harvestBtn.addEventListener('click', harvestPlant);
+    dayBtn.addEventListener('click', nextDay);
+
+    $('closeShop').addEventListener('click', () => {
+        shopModal.classList.remove('open');
+    });
+
+    $('closePlant').addEventListener('click', () => {
+        plantModal.classList.remove('open');
+    });
+
+    // Закрытие по клику на оверлей
+    shopModal.addEventListener('click', (e) => {
+        if (e.target === shopModal) shopModal.classList.remove('open');
+    });
+    plantModal.addEventListener('click', (e) => {
+        if (e.target === plantModal) plantModal.classList.remove('open');
+    });
+
+    // ===== СТАРТ =====
+
+    updateUI();
+    console.log('🌱 MegaGarden запущен!');
+    console.log('Инвентарь:', state.inventory);
+    console.log('💾 Сохранение автоматическое каждую секунду');
+</script>
+</body>
+</html>
